@@ -95,6 +95,10 @@ lint/format details when scaffolding.
 | Components | **shadcn/ui** |
 
 - Use the `shadcn` skill when adding/initialising components.
+- **Set up Storybook when scaffolding the frontend** and use it to develop and
+  preview UI components. Add at least one story for every UI component,
+  including shadcn/ui components used by the app and app-specific components.
+  Import the same components in stories that the app uses.
 - **Customise the colour scheme** (and ideally radius/typography) so the app
   doesn't have the generic default-shadcn look. Set this up early via
   `components.json` / CSS variables rather than retrofitting.
@@ -180,6 +184,7 @@ For Django projects, also consider Django-specific ignores as they surface
 4. `uv init`, add ruff + pytest, drop in the ruff config above.
 5. PostgreSQL — local for dev, native `uv run` unless multi-service (then Compose).
 6. Frontend needed? → Next.js + TypeScript + shadcn/ui with a custom theme.
+   Verify that every UI component is available in Storybook.
 7. Deploy: Railway (small) or Hetzner + Compose (serious). Not serverless.
 8. CI only if the project needs it.
 </content>
