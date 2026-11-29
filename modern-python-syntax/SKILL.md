@@ -410,4 +410,4 @@ Official "What's New" documents:
 - Python 3.12: https://docs.python.org/3/whatsnew/3.12.html
 - Python 3.13: https://docs.python.org/3/whatsnew/3.13.html
 - Python 3.14: https://docs.python.org/3/whatsnew/3.14.html
-- [Python 3.15](https://docs.python.org/3.15/whatsnew/3.15.html)
+- Python 3.15: https://docs.python.org/3/whatsnew/3.15.html
