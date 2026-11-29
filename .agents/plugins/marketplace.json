@@ -1,7 +1,7 @@
 {
   "name": "kubazarz-skills",
   "interface": {
-    "displayName": "Kubazarz Skills"
+    "displayName": "kubazarz"
   },
   "plugins": [
     {
