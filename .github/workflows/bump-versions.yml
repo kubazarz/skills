@@ -1,0 +1,28 @@
+name: Bump skill and plugin versions
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: bump-versions-main
+  queue: max
+
+jobs:
+  bump-versions:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Bump versions for the merged PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/bump_versions.py

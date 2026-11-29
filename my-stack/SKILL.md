@@ -2,7 +2,7 @@
 name: my-stack
 description: The preferred default tech stack for starting new projects. Use when the user is starting a new project, scaffolding a codebase, asking "what stack should I use", setting up a new backend/frontend/app, or deciding on frameworks, database, auth, or deployment for a greenfield project. Covers Python (FastAPI/Django), Next.js + shadcn/ui frontend, PostgreSQL, framework-native auth, and Railway/Hetzner deployment. Skip when working inside an existing codebase that has already made these choices.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   category: scaffolding
 ---
 
