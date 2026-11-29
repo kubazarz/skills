@@ -6,7 +6,7 @@ This repository contains reusable agent skill definitions. Each skill packages a
 
 ### `modern-python-syntax`
 
-Guidance for writing and reviewing Python code that targets Python 3.11 through 3.14.
+Guidance for writing and reviewing Python code that targets Python 3.11 through 3.15.
 
 It helps with steering agents towards using modern Python features and idioms, while avoiding outdated practices.
 

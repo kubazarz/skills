@@ -1,28 +1,28 @@
 ---
 name: modern-python-syntax
-description: Apply modern Python syntax features from versions 3.11 through 3.14 when writing, reviewing, or refactoring Python code. Use when the user asks to write Python, generate a Python snippet, refactor or modernize Python code, review a Python file, or explicitly mentions Python 3.11, 3.12, 3.13, or 3.14. Prefer PEP 695 generic syntax over `typing.TypeVar`, PEP 654 exception groups with `except*`, PEP 701 expressive f-strings, `Self`, `TaskGroup`, unparenthesized `except`, and t-strings where appropriate. Skip when working on codebases targeting Python 3.10 or older.
+description: Apply modern Python syntax features from versions 3.11 through 3.15 when writing, reviewing, or refactoring Python code. Use when the user asks to write Python, generate a Python snippet, refactor or modernize Python code, review a Python file, or explicitly mentions Python 3.11, 3.12, 3.13, 3.14, or 3.15. Prefer PEP 695 generic syntax over `typing.TypeVar`, PEP 654 exception groups with `except*`, PEP 701 expressive f-strings, `Self`, `TaskGroup`, unparenthesized `except`, and t-strings where appropriate. Skip when working on codebases targeting Python 3.10 or older.
 metadata:
-  version: 1.0.0
-  python-versions: "3.11, 3.12, 3.13, 3.14"
+  version: 1.1.0
+  python-versions: "3.11, 3.12, 3.13, 3.14, 3.15"
   category: code-style
 ---
 
-# Modern Python Syntax (3.11 – 3.14)
+# Modern Python Syntax (3.11 – 3.15)
 
 ## Purpose
 
-Write Python that takes advantage of syntax added in the four most recent minor releases. Many Python codebases still read like 3.9 — verbose `TypeVar` imports, parenthesized `except` tuples, string-quoted forward references. When the target runtime is 3.11+, prefer the newer constructs below.
+Use the syntax and standard-library features available from Python 3.11 through 3.15 that fit the codebase's supported versions.
 
 ## When to apply
 
-Before writing or editing Python, determine the target version:
+Before writing or editing Python, find the oldest version the codebase supports.
 
 1. Check `pyproject.toml` for `requires-python` or `python_requires`
 2. Check `.python-version`, `Pipfile`, or CI config if present
 3. If no signal, **ask the user** which version they target before applying 3.12+ syntax
 4. If the user is clearly on an older version (e.g., a Django LTS on 3.10), fall back to the legacy form and do not force the new syntax
 
-Gate each feature on the minimum version listed below. Never introduce 3.14 syntax into a 3.11 project.
+Use each feature only if the oldest supported Python version meets its minimum version below. Python 3.15-only syntax requires a 3.15 or newer parser wherever the file is loaded, even inside a runtime version check.
 
 ## Feature reference
 
@@ -283,6 +283,97 @@ When reviewing code, flag these — they silently swallow exceptions.
 
 For CPU-bound work on 3.14, `concurrent.interpreters` and `concurrent.futures.InterpreterPoolExecutor` are now first-class. Consider them as an alternative to `multiprocessing` when the overhead of process creation hurts and data-passing is simple.
 
+### Python 3.15
+
+**PEP 798 — Starred comprehensions**
+
+Use `*` to flatten iterables in list and set comprehensions and generator expressions. Use `**` to merge mappings in a dict comprehension. Later mappings win when keys repeat.
+
+```python
+batches = [[1, 2], [2, 3]]
+assert [*batch for batch in batches] == [1, 2, 2, 3]
+assert {*batch for batch in batches} == {1, 2, 3}
+assert tuple(*batch for batch in batches) == (1, 2, 2, 3)
+
+updates = [{"x": 1}, {"x": 2, "y": 3}]
+assert {**update for update in updates} == {"x": 2, "y": 3}
+```
+
+**PEP 810 — Explicit lazy imports**
+
+Use `lazy import` at module scope when deferral meaningfully improves startup and the first use can safely trigger module execution, side effects, and any import failure.
+
+```python
+import sys
+
+lazy import statistics
+
+assert "statistics" not in sys.modules
+assert statistics.mean([2, 4]) == 3
+assert "statistics" in sys.modules
+```
+
+**PEP 661 — `sentinel()`**
+
+Use a named sentinel when an omitted argument has a different meaning from any valid value, including `None`. Compare the sentinel by identity.
+
+```python
+UNSET = sentinel("UNSET")
+
+
+def label(value: str | None | UNSET = UNSET) -> str | None:
+    if value is UNSET:
+        return "untitled"
+    return value
+
+
+assert label() == "untitled"
+assert label(None) is None
+```
+
+**PEP 814 — `frozendict`**
+
+Use `frozendict` for a shallowly immutable mapping. Nested values can still be mutable. The mapping is hashable only when every key and value is hashable.
+
+```python
+options = frozendict(mode="fast", retries=2)
+cache = {options: "ready"}
+assert cache[options] == "ready"
+```
+
+**PEP 728 — `TypedDict` with `closed=True` and `extra_items`**
+
+Use `closed=True` to exclude undeclared keys, or `extra_items=T` to give undeclared keys a value type. Type checkers enforce these rules. Instances are ordinary dictionaries at runtime.
+
+```python
+from typing import TypedDict
+
+
+class Job(TypedDict, closed=True):
+    name: str
+
+
+class Counters(TypedDict, extra_items=int):
+    name: str
+
+
+job: Job = {"name": "backup"}
+counters: Counters = {"name": "backup", "files": 12}
+assert job["name"] == counters["name"]
+assert counters.get("files") == 12
+```
+
+**PEP 747 — `typing.TypeForm`**
+
+Use `TypeForm` to annotate APIs or data that accept type expressions as values, including parameterized types and unions. An annotation describes the accepted expressions to type checkers. Runtime validation requires separate logic.
+
+```python
+from typing import TypeForm
+
+schemas: dict[str, TypeForm[object]] = {"tags": list[str], "count": int | None}
+assert schemas["tags"] == list[str]
+```
+
 ## Decision flow for a write/edit task
 
 1. **Determine target version** (pyproject.toml → user → assume 3.11 minimum for new code)
@@ -319,3 +410,4 @@ Official "What's New" documents:
 - Python 3.12: https://docs.python.org/3/whatsnew/3.12.html
 - Python 3.13: https://docs.python.org/3/whatsnew/3.13.html
 - Python 3.14: https://docs.python.org/3/whatsnew/3.14.html
+- [Python 3.15](https://docs.python.org/3.15/whatsnew/3.15.html)
