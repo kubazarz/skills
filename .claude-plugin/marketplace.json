@@ -1,0 +1,14 @@
+{
+  "name": "kubazarz-skills",
+  "description": "Reusable development skills.",
+  "owner": {
+    "name": "kubazarz"
+  },
+  "plugins": [
+    {
+      "name": "dev-skills",
+      "source": "./",
+      "description": "Modern Python guidance and greenfield project defaults."
+    }
+  ]
+}

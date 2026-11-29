@@ -2,6 +2,24 @@
 
 This repository contains reusable agent skill definitions. Each skill packages a focused set of instructions for a specific task or domain.
 
+## Install Both Skills
+
+The `dev-skills` plugin bundles `modern-python-syntax` and `my-stack`.
+
+### Codex
+
+```shell
+codex plugin marketplace add kubazarz/skills
+codex plugin add dev-skills@kubazarz-skills
+```
+
+### Claude Code
+
+```shell
+claude plugin marketplace add kubazarz/skills
+claude plugin install dev-skills@kubazarz-skills
+```
+
 ## Included Skills
 
 ### `modern-python-syntax`
