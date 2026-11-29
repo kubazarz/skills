@@ -48,16 +48,25 @@ except* ConnectionError as eg:
 
 Use this whenever multiple independent errors can surface together — especially inside `asyncio.TaskGroup`, parallel job runners, or batch validators. Do **not** convert ordinary sequential `try/except` to `except*` — it adds noise when there is no group.
 
-**`asyncio.TaskGroup`** — preferred over manual `gather()` / `create_task()` bookkeeping
+**`asyncio.TaskGroup`** — run related tasks with sibling cancellation
 
 ```python
-async with asyncio.TaskGroup() as tg:
-    t1 = tg.create_task(fetch(url1))
-    t2 = tg.create_task(fetch(url2))
-# On exit: all tasks awaited; any failures surface as an ExceptionGroup
+import asyncio
+
+
+async def main() -> None:
+    async with asyncio.TaskGroup() as group:
+        first = group.create_task(asyncio.sleep(0, result=1))
+        second = group.create_task(asyncio.sleep(0, result=2))
+    print(first.result(), second.result())
+
+
+asyncio.run(main())
 ```
 
-Use `TaskGroup` for new async code. Keep `asyncio.gather` only when you specifically need `return_exceptions=True` semantics or partial-success behaviour.
+A task failure other than `CancelledError` cancels the remaining tasks. After all tasks finish, `TaskGroup` raises ordinary failures together in an `ExceptionGroup`.
+
+By default, `asyncio.gather()` propagates the first exception immediately while the other awaitables continue running. With `return_exceptions=True`, it collects exceptions alongside successful results.
 
 **`typing.Self`** — for fluent builders, `__enter__`, and factory methods
 
@@ -141,6 +150,8 @@ result = f"""Total: {
 
 Useful when embedding dict lookups or non-trivial expressions — no more juggling single/double quotes.
 
+**`pathlib.Path.walk()`** — traverse a directory tree from a `Path` object.
+
 ### Python 3.13
 
 **PEP 696 — defaults for type parameters**
@@ -196,8 +207,6 @@ from warnings import deprecated
 def fetch_user(id: int) -> User: ...
 ```
 
-**PEP 742** / pathlib walks: `Path.walk()` is the native replacement for `os.walk()` on pathlib objects — use it for tree traversal in new code.
-
 ### Python 3.14
 
 **PEP 758 — unparenthesized `except`**
@@ -229,14 +238,18 @@ Same rule applies to `except*`. Drop parentheses only when there is no `as` clau
 Forward references no longer need string quotes at definition time:
 
 ```python
-# 3.14+
-class Node:
-    next: Node | None = None    # no quotes needed
-    children: list[Node] = []
+from dataclasses import dataclass, field
+
 
 @dataclass
 class LinkedList:
-    head: Node                  # Node can be defined below this class
+    head: Node
+
+
+@dataclass
+class Node:
+    next: Node | None = None
+    children: list[Node] = field(default_factory=list)
 ```
 
 When writing new code for 3.14, drop the string quotes around self-referential and forward-referenced types. Do **not** do this in libraries that still support 3.13 or earlier — it will break at runtime.
@@ -292,7 +305,7 @@ For CPU-bound work on 3.14, `concurrent.interpreters` and `concurrent.futures.In
    - Multiple exception types, no `as` clause, ≥ 3.14 → drop the parens
    - Concurrent/aggregate errors → raise `ExceptionGroup`, catch with `except*`
    - Need to enrich an exception → `add_note()`, don't wrap-and-reraise
-5. **Async**: new code uses `TaskGroup`, not `gather`
+5. **Async**. Choose `TaskGroup` when one task failure should cancel its siblings. Preserve `gather()` semantics when callers rely on them.
 6. **Fluent / self-returning methods**: annotate with `Self`
 7. **Templates for SQL/shell/HTML on ≥ 3.14**: consider t-strings; otherwise f-strings
 
@@ -301,7 +314,7 @@ For CPU-bound work on 3.14, `concurrent.interpreters` and `concurrent.futures.In
 - `TypeVar("T")` at module scope when T is used only by one class/function (≥ 3.12: inline it)
 - `StrOrInt: TypeAlias = str | int` (≥ 3.12: use the `type` statement)
 - `-> "ClassName"` return annotation inside `ClassName` (≥ 3.11: use `Self`; ≥ 3.14: drop the quotes entirely)
-- Manual `asyncio.gather(*tasks)` followed by exception juggling (≥ 3.11: use `TaskGroup`)
+- Manual task creation and cleanup for related tasks that should cancel as a group (use `TaskGroup` on 3.11+)
 - `try: ... except (E,): ...` with a one-element tuple — the parens are unnecessary even on older versions
 - `return` or `break` inside a `finally:` block (always a bug; 3.14 now warns)
 
