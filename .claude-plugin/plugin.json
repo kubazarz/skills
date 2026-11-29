@@ -1,0 +1,13 @@
+{
+  "name": "dev-skills",
+  "version": "1.0.0",
+  "description": "Modern Python guidance and greenfield project defaults.",
+  "author": {
+    "name": "kubazarz"
+  },
+  "repository": "https://github.com/kubazarz/skills",
+  "skills": [
+    "./modern-python-syntax",
+    "./my-stack"
+  ]
+}
